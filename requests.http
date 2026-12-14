@@ -1,0 +1,44 @@
+### Variables
+@host = http://localhost:8000
+# Cuando despliegues, cambia por tu URL pública, por ejemplo:
+# @host = https://tu-api.onrender.com
+
+### 1) Login (devuelve el token)
+# @name login
+POST {{host}}/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "Admin123*"
+}
+
+### Guardamos el token de la respuesta anterior
+@token = {{login.response.body.access_token}}
+
+### 2) Multiplicar matrices (A: 2x3, B: 3x2)  -> requiere token
+POST {{host}}/multiplica
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "matriz_a": [[1, 2, 3], [4, 5, 6]],
+  "matriz_b": [[7, 8], [9, 10], [11, 12]]
+}
+
+### 3) Información del usuario autenticado -> requiere token
+GET {{host}}/credenciales
+Authorization: Bearer {{token}}
+
+### Prueba de error: matrices incompatibles (debe responder 422)
+POST {{host}}/multiplica
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "matriz_a": [[1, 2], [3, 4]],
+  "matriz_b": [[1, 2, 3]]
+}
+
+### Prueba de error: sin token (debe responder 401)
+GET {{host}}/credenciales
